@@ -29,9 +29,24 @@ jobs:
 
       - name: Send Telegram notification on failure
         if: failure()
-        uses: appleboy/telegram-action@master
-        with:
-          to: ${{ secrets.TELEGRAM_TO }}
-          token: ${{ secrets.TELEGRAM_TOKEN }}
-          message: |
-            🚨
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_TO: ${{ secrets.TELEGRAM_TO }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          MESSAGE="🚨 GitHub Actions workflow failed!
+
+          Repository: ${REPOSITORY}
+          Branch: ${BRANCH}
+          Event: ${EVENT_NAME}
+          Time (UTC): $(date -u '+%Y-%m-%d %H:%M:%S')
+          Logs: ${RUN_URL}"
+
+          curl --fail --silent --show-error \
+            --request POST \
+            --data-urlencode "chat_id=${TELEGRAM_TO}" \
+            --data-urlencode "text=${MESSAGE}" \
+            "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage"
