@@ -26,6 +26,10 @@ jobs:
         run: |
           chmod +x block_ads.sh
           ./block_ads.sh
+      - name: Test intentional failure
+        run: |
+          echo "Testing Telegram failure notification"
+          exit 1
 
       - name: Send Telegram notification on failure
         if: failure()
